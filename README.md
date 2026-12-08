@@ -3,6 +3,16 @@
     <strong>A C++ (Qt5) implementation of Pacman powered by graph theory, advanced AI pathfinding, and computational geometry</strong>
   </p>
 
+## Quick Start
+
+```bash
+cmake -B build
+cmake --build build -j
+./build/Pacman
+```
+
+See [Dependencies & Building](#dependencies--building) for required packages.
+
 ## Feature Highlights
 
 - **6 Distinct AI Ghosts** — A\* Pathfinding, Manhattan Heuristic, APSP Ambush, Predictive Pursuit, Cooperative Pinch, and Hybrid Random
@@ -34,19 +44,19 @@ Eat **every pellet and power pellet** on the maze while avoiding six ghosts, eac
 
 ### Controls
 
-| Key             | Action                                                     |
-|-----------------|------------------------------------------------------------|
-| `↑` `↓` `←` `→` | Move Pacman (also starts the game on first press)          |
-| `Z`             | Chain Lightning — costs 100 score, slows 2 closest ghosts  |
-| `R`             | Restart — full reset after Game Over, next round after Win |
+| Key                         | Action                                                      |
+| --------------------------- | ----------------------------------------------------------- |
+| `↑` `↓` `←` `→` | Move Pacman (also starts the game on first press)           |
+| `Z`                       | Chain Lightning — costs 100 score, slows 2 closest ghosts  |
+| `R`                       | Restart — full reset after Game Over, next round after Win |
 
 ### Game States
 
-| State         | Trigger                             | Display                                   |
-|---------------|-------------------------------------|-------------------------------------------|
-| **Playing**   | First arrow key press               | Active maze with HUD                      |
-| **You Win!**  | All pellets & power pellets eaten   | Green overlay (48pt), auto-advances in 2s |
-| **Game Over** | Non-frightened ghost catches Pacman | Red overlay (48pt), press `R` to restart  |
+| State               | Trigger                             | Display                                    |
+| ------------------- | ----------------------------------- | ------------------------------------------ |
+| **Playing**   | First arrow key press               | Active maze with HUD                       |
+| **You Win!**  | All pellets & power pellets eaten   | Green overlay (48pt), auto-advances in 2s  |
+| **Game Over** | Non-frightened ghost catches Pacman | Red overlay (48pt), press `R` to restart |
 
 ## Ghost Algorithm Deep Dive
 
@@ -54,12 +64,12 @@ The game features **six ghosts**, each employing a **unique pathfinding strategy
 
 ### The Six Ghosts
 
-| Ghost  | Colour | Start Position | Strategy          | Personality                                                                       |
-|--------|--------|----------------|-------------------|-----------------------------------------------------------------------------------|
+| Ghost        | Colour | Start Position | Strategy          | Personality                                                                        |
+| ------------ | ------ | -------------- | ----------------- | ---------------------------------------------------------------------------------- |
 | **M1** | Red    | (2, 2)         | A\* Pathfinding   | Optimal pursuer — always finds the shortest path                                  |
 | **M2** | Pink   | (52, 2)        | Heuristic Greedy  | Manhattan-guided — efficient axis-aligned chaser                                  |
 | **M3** | Cyan   | (2, 58)        | APSP Ambush       | Predictive Hunter — uses precomputed DP shortest paths                            |
-| **M4** | Orange | (52, 58)       | Aggressive Greedy | Predictive — targets where Pacman *will* be                                       |
+| **M4** | Orange | (52, 58)       | Aggressive Greedy | Predictive — targets where Pacman *will* be                                     |
 | **M5** | Teal   | (28, 58)       | Pinch Greedy      | Cooperative — flanks Pacman from the opposite side of the closest ghost           |
 | **M6** | Purple | (28, 2)        | Random (Hybrid)   | Unpredictable — randomly mixes aggressive, distance, APSP, and scatter behaviours |
 
@@ -201,7 +211,7 @@ Location ScatterStrategy::findNextMove(Graph *graph, Entity *monster, Entity *ta
 ### Strategy Comparison
 
 | Strategy               | Optimality | Complexity  | Predictability |
-|------------------------|------------|-------------|----------------|
+| ---------------------- | ---------- | ----------- | -------------- |
 | A\* Pathfinding        | Optimal    | O(E log V)  | Low            |
 | Heuristic Greedy       | Local      | O(k)        | Medium         |
 | APSP Ambush            | Optimal    | O(1) lookup | Low            |
@@ -220,12 +230,12 @@ Location ScatterStrategy::findNextMove(Graph *graph, Entity *monster, Entity *ta
 
 Power pellets are special collectibles placed near maze corners and key locations. Eating one triggers **Frightened Mode**.
 
-| Property             | Value                                                               |
-|----------------------|---------------------------------------------------------------------|
+| Property                   | Value                                                               |
+| -------------------------- | ------------------------------------------------------------------- |
 | **Pellet Locations** | 8 positions near corners and mid-maze intersections                 |
 | **Score Bonus**      | +50 points per power pellet                                         |
 | **Effect**           | All ghosts enter FRIGHTENED mode for 60 ticks                       |
-| **Ghost Behaviour**  | Ghosts switch to BacktrackStrategy — retrace path then flee         |
+| **Ghost Behaviour**  | Ghosts switch to BacktrackStrategy — retrace path then flee        |
 | **Ghost Eating**     | Contact with a frightened ghost earns +200 points                   |
 | **Ghost Respawn**    | Eaten ghosts teleport back to their spawn position                  |
 | **Visual Indicator** | Power pellets blink red and are rendered larger than normal pellets |
@@ -235,13 +245,13 @@ Power pellets are special collectibles placed near maze corners and key location
 
 A powerful offensive ability that punishes clustered ghosts.
 
-| Property             | Value                                                        |
-|----------------------|--------------------------------------------------------------|
-| **Activation**       | Press `Z`                                                    |
+| Property                   | Value                                                        |
+| -------------------------- | ------------------------------------------------------------ |
+| **Activation**       | Press `Z`                                                  |
 | **Cost**             | 100 score points                                             |
 | **Target Selection** | Closest pair of ghosts (divide & conquer algorithm)          |
 | **Effect**           | Slows 2 targeted ghosts for 20 ticks (skip every other move) |
-| **Mode Override**    | Forces **all** ghosts into SCATTER mode                      |
+| **Mode Override**    | Forces **all** ghosts into SCATTER mode                |
 | **Visual**           | Blue-white lightning bolt connecting affected ghosts         |
 | **Duration**         | Lightning visual lasts 8 ticks (~2 seconds)                  |
 
@@ -251,12 +261,13 @@ The game computes a **convex hull** around all ghost positions every frame using
 
 **When Pacman is inside the ghost hull:**
 
-| Entity | Speed Modifier      |
-|--------|---------------------|
+| Entity | Speed Modifier            |
+| ------ | ------------------------- |
 | Ghosts | Slowed to **0.9x**  |
 | Pacman | Boosted to **1.1x** |
 
 **Algorithm Details:**
+
 - Quickhull divide & conquer: find leftmost/rightmost → partition upper/lower → recurse
 - Cross-product test for point sidedness: `(A→B) x (A→P)`
 - Point-in-convex-polygon via consistent cross-product winding
@@ -276,8 +287,8 @@ Sort eligible ghosts (M1–M4) by squared distance to Pacman (toroidal)
 
 Role assignment is **suspended** during Frightened Mode and overridden during Chain Lightning.
 
-| Mode           | Speed | Behaviour                                         |
-|----------------|-------|---------------------------------------------------|
+| Mode                 | Speed | Behaviour                                         |
+| -------------------- | ----- | ------------------------------------------------- |
 | **CHASE**      | 1.5x  | Uses original AI strategy, aggressively pursues   |
 | **NORMAL**     | 1.0x  | Uses original AI strategy, standard pursuit       |
 | **AMBUSH**     | 1.25x | Uses original AI strategy, moderate pursuit       |
@@ -289,31 +300,32 @@ Role assignment is **suspended** during Frightened Mode and overridden during Ch
 ### Toroidal Map Wrapping
 
 The maze implements **toroidal wrapping** — opposite edges of the map are connected, allowing entities to seamlessly wrap around from one side to the other. This affects:
+
 - All pathfinding and distance calculations (A\*, Manhattan, Euclidean)
 - Ghost territory convex hull computation
 - Entity movement at map boundaries
 
 ## Algorithms & Complexity
 
-| Algorithm                   | Used For                              | Time Complexity             | Space Complexity |
-|-----------------------------|---------------------------------------|-----------------------------|------------------|
-| **A\* Pathfinding**         | Red ghost pathfinding                 | O(E log V)                  | O(V)             |
-| **Manhattan Distance**      | Heuristic greedy evaluation           | O(1)                        | O(1)             |
-| **Euclidean Distance**      | Distance/Aggressive greedy, territory | O(1)                        | O(1)             |
-| **All-Pairs Shortest Path** | APSP ambush & random strategy         | O(V²) precomp / O(1) lookup | O(V²)            |
-| **Cooperative Pinch**       | Flanking target calculation           | O(N)                        | O(1)             |
-| **Path Backtracking**       | Frightened mode ghost movement        | O(1)                        | O(H)             |
-| **Quickhull**               | Ghost territory convex hull           | O(N log N) avg              | O(N)             |
-| **Point-in-Polygon**        | Testing if Pacman is inside hull      | O(N)                        | O(1)             |
-| **Closest Pair of Points**  | Chain lightning target selection      | O(N log N)                  | O(N)             |
-| **Graph BFS/Adjacency**     | Maze representation & traversal       | O(V + E)                    | O(V + E)         |
+| Algorithm                         | Used For                              | Time Complexity              | Space Complexity |
+| --------------------------------- | ------------------------------------- | ---------------------------- | ---------------- |
+| **A\* Pathfinding**         | Red ghost pathfinding                 | O(E log V)                   | O(V)             |
+| **Manhattan Distance**      | Heuristic greedy evaluation           | O(1)                         | O(1)             |
+| **Euclidean Distance**      | Distance/Aggressive greedy, territory | O(1)                         | O(1)             |
+| **All-Pairs Shortest Path** | APSP ambush & random strategy         | O(V²) precomp / O(1) lookup | O(V²)           |
+| **Cooperative Pinch**       | Flanking target calculation           | O(N)                         | O(1)             |
+| **Path Backtracking**       | Frightened mode ghost movement        | O(1)                         | O(H)             |
+| **Quickhull**               | Ghost territory convex hull           | O(N log N) avg               | O(N)             |
+| **Point-in-Polygon**        | Testing if Pacman is inside hull      | O(N)                         | O(1)             |
+| **Closest Pair of Points**  | Chain lightning target selection      | O(N log N)                   | O(N)             |
+| **Graph BFS/Adjacency**     | Maze representation & traversal       | O(V + E)                     | O(V + E)         |
 
 > *V = walkable tiles, E = edges (~4V), N = number of ghosts (6), H = path history length (≤ 15)*
 
 ## Data Structures
 
-| Structure            | Type                                 | Purpose                                           |
-|----------------------|--------------------------------------|---------------------------------------------------|
+| Structure                  | Type                                   | Purpose                                           |
+| -------------------------- | -------------------------------------- | ------------------------------------------------- |
 | **Maze Graph**       | `unordered_map<Location, Node*>`     | O(1) node lookup by coordinate                    |
 | **Node Adjacency**   | `vector<Node*>`                      | Neighbour list per walkable tile                  |
 | **Pellet Set**       | `unordered_set<Location>`            | Fast membership check for pellet collection       |
@@ -329,12 +341,30 @@ The maze implements **toroidal wrapping** — opposite edges of the map are conn
 
 This project requires **C++17**, **CMake** (v3.10+), and **Qt5** (Widgets module).
 
+### Install Dependencies (Linux)
+
+- **Ubuntu / Debian:**
+  ```bash
+  sudo apt update && sudo apt install build-essential cmake qtbase5-dev
+  ```
+- **Fedora:**
+  ```bash
+  sudo dnf install gcc-c++ cmake qt5-qtbase-devel
+  ```
+- **Arch Linux:**
+  ```bash
+  sudo pacman -S base-devel cmake qt5-base
+  ```
+
+### Build & Run
+
 ```bash
-mkdir build && cd build
-cmake ..
-make -j$(nproc)
-./Pacman
+cmake -B build
+cmake --build build -j
+./build/Pacman
 ```
+
+> These commands work with both `Make` and `Ninja` generators, and are safe to run even if a `build/` directory already exists.
 
 ## License
 
